@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEY-FREE PREMIUM | HOÀNG VINH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.9);
+            --glow: 0 0 15px var(--neon-green);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Hiệu ứng nền ma trận đơn giản */
+        #bg-effect {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #112211 0%, #050505 100%);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: var(--card-bg);
+            padding: 40px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--neon-green);
+            box-shadow: var(--glow), inset 0 0 10px rgba(0, 255, 65, 0.2);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .container::before {
+            content: "SECURE SYSTEM";
+            position: absolute;
+            top: -12px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-green);
+            color: #000;
+            padding: 2px 15px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            color: var(--neon-green);
+            text-shadow: var(--glow);
+            margin-bottom: 10px;
+        }
+
+        .admin-box {
+            border-left: 3px solid var(--neon-green);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .admin-box p { margin: 5px 0; font-size: 1.1em; letter-spacing: 1px; }
+        .label { color: var(--neon-green); font-weight: bold; }
+
+        .key-section {
+            background: #000;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        #key-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1em;
+            color: #fff;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+        }
+
+        .btn-main:hover:not(:disabled) {
+            background: #fff;
+            box-shadow: 0 0 20px #fff;
+            transform: translateY(-3px);
+        }
+
+        .btn-main:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            clip-path: none;
+        }
+
+        .btn-copy {
+            margin-top: 15px;
+            background: transparent;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 8px 20px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .btn-copy:hover { background: rgba(0, 255, 65, 0.1); }
+
+        #status-msg {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #ff4444;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-effect"></div>
+
+    <div class="container">
+        <h1>KEY-FREE</h1>
+        
+        <div class="admin-box">
+            <p><span class="label">ADMIN:</span> HOÀNG VINH</p>
+            <p><span class="label">ZALO:</span> 0364684151</p>
+            <p><span class="label">STATUS:</span> ONLINE</p>
+        </div>
+
+        <p style="font-size: 0.9em; opacity: 0.7;">Hạn mức: 1 Key / Ngày</p>
+
+        <div class="key-section">
+            <div id="key-display">••••••••••••••••</div>
+        </div>
+        
+        <button id="get-btn" class="btn-main" onclick="getKey()">GENERATE KEY</button>
+        <button id="copy-btn" class="btn-copy" onclick="copyKey()" style="display:none;">COPY KEY</button>
+        
+        <div id="status-msg"></div>
+    </div>
+
+    <script>
+        // Danh sách 200 key (đã tối ưu hóa)
+        const keyDatabase = [
+            "Key-Free-1day-baknaiabnai",
+            // Tạo thêm 199 key ngẫu nhiên bằng code để danh sách đủ 200
+            ...Array.from({length: 199}, (_, i) => `Key-Free-1day-${Math.random().toString(36).substring(2, 12)}`)
+        ];
+
+        const today = new Date().toDateString();
+        let storage = JSON.parse(localStorage.getItem('vinh_key_sys')) || { date: "", keys: [] };
+
+        // Kiểm tra nếu sang ngày mới thì reset
+        if (storage.date !== today) {
+            storage = { date: today, keys: [] };
+            localStorage.setItem('vinh_key_sys', JSON.stringify(storage));
+        }
+
+        // Kiểm tra nếu đã lấy key hôm nay chưa
+        if (storage.keys.length >= 1) {
+            disableButton();
+            document.getElementById('key-display').innerText = storage.keys[0];
+            document.getElementById('copy-btn').style.display = "inline-block";
+        }
+
+        function getKey() {
+            if (storage.keys.length < 1) {
+                // Lấy ngẫu nhiên 1 key trong mảng 200 key
+                const randomKey = keyDatabase[Math.floor(Math.random() * keyDatabase.length)];
+                
+                storage.keys.push(randomKey);
+                localStorage.setItem('vinh_key_sys', JSON.stringify(storage));
+                
+                document.getElementById('key-display').innerText = randomKey;
+                document.getElementById('copy-btn').style.display = "inline-block";
+                disableButton();
+                
+                // Hiệu ứng rung nhẹ khi lấy key thành công
+                document.querySelector('.container').style.animation = "shake 0.5s";
+            }
+        }
+
+        function disableButton() {
+            const btn = document.getElementById('get-btn');
+            btn.disabled = true;
+            btn.innerText = "ALREADY CLAIMED";
+            document.getElementById('status-msg').innerText = "Bạn đã lấy key hôm nay. Quay lại vào ngày mai!";
+        }
+
+        function copyKey() {
+            const text = document.getElementById('key-display').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Đã sao chép mã Key!");
+            });
+        }
+    </script>
+</body>
+</html>
